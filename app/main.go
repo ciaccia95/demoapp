@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"embed"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"log"
@@ -89,13 +90,31 @@ func main() {
 			data.Visitors, _ = getRecentVisitors(10)
 		}
 
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		if err := tmpl.ExecuteTemplate(w, "index.html", data); err != nil {
-			log.Printf("Template error: %v", err)
-			http.Error(w, "Internal Server Error", 500)
+		// Content negotiation: JSON per CLI/curl, HTML per browser
+		acceptHeader := r.Header.Get("Accept")
+		userAgent := r.Header.Get("User-Agent")
+
+		// se richiesta da curl, wget, httpie o richiede esplicitamente JSON
+		isCLI := (acceptHeader != "" && !contains(acceptHeader, "text/html")) ||
+			contains(userAgent, "curl") ||
+			contains(userAgent, "wget") ||
+			contains(userAgent, "HTTPie") ||
+			contains(acceptHeader, "application/json")
+
+		if isCLI {
+			// Risposta JSON per CLI
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			renderJSON(w, data)
+		} else {
+			// Risposta HTML per browser
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			if err := tmpl.ExecuteTemplate(w, "index.html", data); err != nil {
+				log.Printf("Template error: %v", err)
+				http.Error(w, "Internal Server Error", 500)
+			}
 		}
 
-		log.Printf("Request from %s - Pod: %s", r.RemoteAddr, hostname)
+		log.Printf("Request from %s - Pod: %s (CLI: %v)", r.RemoteAddr, hostname, isCLI)
 	})
 
 	// Static files
