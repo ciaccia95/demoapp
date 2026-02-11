@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DesoApp v{{.Version}}</title>
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+    <div class="conainter">
+        <header>
+            <h1>Deso App</h1>
+            <span class="version">v{{.Version}}</span>
+        </header>
+
+        <div class="grid">
+            <!-- Pod Info -->
+            <div class="card">
+                <h2>Pod Information</h2>
+                <div class="info-group">
+                    <div class="info-item">
+                        <span class="label">Hostname:</span>
+                        <span class="value">{{.Hostname}}</span>
+                    </div>
+                    {{if .PodInfo.Name}}
+                    <div class="info-item">
+                        <span class="label">Pod Name:</span>
+                        <span class="value">{{.PodInfo.Name}}</span>
+                    </div>
+                    {{end}}
+                    {{if .PodInfo.Namespace}}
+                    <div class="info-item">
+                        <span class="label">Namespace:</span>
+                        <span class="value">{{.PodInfo.Namespace}}</span>
+                    </div>
+                    {{end}}
+                    {{if .PodInfo.NodeName}}
+                    <div class="info-item">
+                        <span class="label">NodeName:</span>
+                        <span class="value">{{.PodInfo.NodeName}}</span>
+                    </div>
+                    {{end}}
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="card">
+                <h2>Status</h2>
+                <div class="info-group">
+                    <div class="info-item">
+                        <span class="label">Uptime:</span>
+                        <span class="value">{{.Uptime}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Current Time:</span>
+                        <span class="value">{{.Timestamp}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Database:</span>
+                        <span class="badge {{ if .DBConnected}}badge-success{{else}}badge-warning{{end}}">
+                            {{if .DBConnected}} Connected{{else}} Not Connected{{end}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visitors Table (only if DB connected) -->
+        {{if .DBConnected}}
+        <div class="card visitors-card">
+            <h2>Recent Visitors</h2>
+            {{if .Visitors}}
+            <table class="visitors-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>IP Address</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Visitors}}
+                    <tr>
+                        <td>{{.ID}}</td>
+                        <td>{{.IP}}</td>
+                        <td>{{.Timestamp.Format "2006-01-02 15:04:05"}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+            {{else}}
+            <p class="no-data">No visitors recorded yet</p>
+            {{end}}
+        </div>
+        {{end}}
+
+        <!-- Features -->
+        <div class="card features">
+            <h2>Kubernetes Features Demonstrated</h2>
+            <ul>
+                <li><strong>Init Containers</strong> - Database schema initialization</li>
+                <li><strong>Liveness Probe</strong> - <code>/health/live</code> - Checks if pod is alive</li>
+                <li><strong>Readiness Probe</strong> - <code>/health/ready</code> - Checks if pod is ready for traffic</li>
+                <li><strong>Startup Probe</strong> - <code>/health/startup</code> - Checks initial startup completion</li>
+                <li><strong>PostStart Hook</strong> - Executes after container starts</li>
+                <li><strong>PreStop Hook</strong> - Graceful shutdown before termination</li>
+                <li><strong>StatefulSet</strong> - PostgreSQL with persistent storage</li>
+                <li><strong>ConfigMap</strong> - Application configuration</li>
+                <li><strong>Secrets</strong> - Database credentials</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>Applicazione containerizzata ultra-leggera con Go + PostgreSQL</p>
+        </footer>
+    </div>
+
+    <script>
+        // Auto refresh every 5 seconds to see different pods in action
+        setTimeout(() => location.reload(), 5000);
+    </script>
+</body>
+</html>
